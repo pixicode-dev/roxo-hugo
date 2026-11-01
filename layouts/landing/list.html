@@ -16,6 +16,21 @@
   </div>
 </section>
 
+{{/* --- L'essentiel : synthèse citable en tête de contenu, autosuffisante
+     (c'est le passage que les moteurs et les IA extraient). Rendu si la page
+     a `essentiel` en frontmatter. --- */}}
+{{ with .Params.essentiel }}
+<section class="landing-essentiel">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-9 mx-auto">
+        <p class="landing-essentiel-text mb-0"><strong>L’essentiel :</strong> {{ . | markdownify }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+{{ end }}
+
 {{ range $i, $s := .Params.sections }}
 <section class="section-padding{{ if eq $i 1 }} landing-alt{{ else if ge $i 2 }} landing-solid{{ end }}">
   <div class="container">

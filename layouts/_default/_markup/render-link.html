@@ -1,0 +1,27 @@
+{{- /*
+  Rendu des liens markdown (contenus du repo, frontmatter passé dans
+  markdownify, articles Strapi).
+
+  Un lien interne vers une page absente du build (article Strapi pas encore
+  publié, landing pas encore déployée) est rendu en texte simple plutôt qu'en
+  lien 404, et signalé dans le log du build. Il réapparaît de lui-même au
+  build suivant la publication (webhook Strapi → rebuild-site).
+
+  Seuls les chemins absolus du site sans extension sont vérifiés : liens
+  externes, ancres et fichiers statiques (/images/…, /docs/….pdf, /llms.txt)
+  sont rendus tels quels.
+*/ -}}
+{{- $dest := .Destination -}}
+{{- $missing := false -}}
+{{- if and (hasPrefix $dest "/") (not (hasPrefix $dest "//")) -}}
+  {{- $path := index (split (index (split $dest "#") 0) "?") 0 -}}
+  {{- if and $path (not (path.Ext $path)) (not (site.GetPage $path)) -}}
+    {{- $missing = true -}}
+    {{- warnf "Lien interne sans page cible, rendu en texte : %s (dans %s)" $dest .Page.RelPermalink -}}
+  {{- end -}}
+{{- end -}}
+{{- if $missing -}}
+  {{- .Text | safeHTML -}}
+{{- else -}}
+  <a href="{{ $dest | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ .Text | safeHTML }}</a>
+{{- end -}}
