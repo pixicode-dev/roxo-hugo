@@ -39,8 +39,13 @@
                   height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16"
                   y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line
                   x1="3" y1="10" x2="21" y2="10"></line></svg>
-              {{ .Date.Format "02 Jan 2006" }}
+              <time datetime="{{ .Date.Format "2006-01-02" }}">{{ partial "date-fr.html" .Date }}</time>
             </div>
+            {{ if gt (.Lastmod.Format "20060102") (.Date.Format "20060102") }}
+            <div class="me-4">
+              Mis à jour le <time datetime="{{ .Lastmod.Format "2006-01-02" }}">{{ partial "date-fr.html" .Lastmod }}</time>
+            </div>
+            {{ end }}
             {{ with .Params.categories }}
             <div class="me-4">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"

@@ -1,0 +1,8 @@
+{{/*
+  Date en toutes lettres, en français (« 1 novembre 2026 »).
+  La langue Hugo du site vaut "en" par défaut : time.Format ":date_long"
+  rendrait « November 1, 2026 », d'où ce formatage explicite.
+  Contexte attendu : une valeur time.Time.
+*/}}
+{{- $mois := slice "janvier" "février" "mars" "avril" "mai" "juin" "juillet" "août" "septembre" "octobre" "novembre" "décembre" -}}
+{{- if eq .Day 1 }}1er{{ else }}{{ .Day }}{{ end }} {{ index $mois (sub (int .Month) 1) }} {{ .Year -}}

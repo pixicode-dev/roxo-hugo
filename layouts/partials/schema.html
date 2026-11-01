@@ -4,6 +4,8 @@
   Graphe :
     - LocalBusiness (toujours)
     - WebSite (toujours)
+    - WebPage + dateModified (toujours, cohérent avec la date visible
+      rendue par partials/updated-date.html)
     - BlogPosting (uniquement sur les articles de blog)
     - Service + Offers (uniquement sur les pages services individuelles)
 */}}
@@ -79,22 +81,40 @@
   "inLanguage" .Site.LanguageCode
 }}
 
-{{ $graph := slice $localBusiness $website }}
+{{/* --- WebPage --- */}}
+{{ $webpageId := printf "%s#webpage" .Permalink }}
+{{ $webpage := dict
+  "@type" "WebPage"
+  "@id" $webpageId
+  "url" .Permalink
+  "name" (.Title | default .Site.Title)
+  "isPartOf" (dict "@id" $websiteId)
+  "inLanguage" .Site.LanguageCode
+}}
+{{ with .Description }}
+  {{ $webpage = merge $webpage (dict "description" (. | plainify | htmlUnescape)) }}
+{{ end }}
+{{ if not .Lastmod.IsZero }}
+  {{ $webpage = merge $webpage (dict "dateModified" (.Lastmod.Format "2006-01-02")) }}
+{{ end }}
+
+{{ $graph := slice $localBusiness $website $webpage }}
 
 {{/* --- BlogPosting (articles de blog uniquement) --- */}}
 {{ if and .IsPage (eq .Section "blog") }}
-  {{ $img := .Params.image | default .Site.Params.image | absURL }}
+  {{/* Les articles Strapi portent leur image dans `cover` (cf. strapi-to-hugo.mjs) */}}
+  {{ $img := .Params.image | default .Params.cover | default .Site.Params.image | absURL }}
   {{ $post := dict
     "@type" "BlogPosting"
     "headline" .Title
     "image" $img
     "url" .Permalink
-    "author" (dict "@type" "Organization" "name" .Site.Params.agency.name "url" .Site.Params.agency.url)
+    "author" (dict "@type" "Organization" "@id" $businessId "name" .Site.Title "url" $base)
     "publisher" (dict "@id" $businessId)
     "datePublished" (.PublishDate.Format "2006-01-02")
     "dateModified" (.Lastmod.Format "2006-01-02")
-    "description" (.Description | plainify)
-    "mainEntityOfPage" (dict "@type" "WebPage" "@id" .Permalink)
+    "description" (.Description | plainify | htmlUnescape)
+    "mainEntityOfPage" (dict "@id" $webpageId)
   }}
   {{ $graph = $graph | append $post }}
 {{ end }}
@@ -136,7 +156,7 @@
     "@type" "Service"
     "@id" (printf "%s#service" .Permalink)
     "name" .Title
-    "description" (.Description | plainify)
+    "description" (.Description | plainify | htmlUnescape)
     "url" .Permalink
     "provider" (dict "@id" $businessId)
     "areaServed" (dict "@type" "Country" "name" "France")
@@ -164,7 +184,7 @@
         "name" .question
         "acceptedAnswer" (dict
           "@type" "Answer"
-          "text" (.answer | markdownify | plainify)
+          "text" (.answer | markdownify | plainify | htmlUnescape)
         )
       ) }}
     {{ end }}

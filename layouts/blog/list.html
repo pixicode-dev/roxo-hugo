@@ -64,8 +64,8 @@
 
             <div class="blog-card-body color-transition">
               <div class="blog-meta mb-2">
-                <span class="meta-date fw-bold">{{ .Date.Format "02 Jan 2006"
-                  }}</span>
+                <span class="meta-date fw-bold">{{ partial "date-fr.html"
+                  .Date }}</span>
                 {{ if .Params.categories }}
                 <span class="mx-2 meta-sep">|</span>
                 {{ $cat := index .Params.categories 0 }}

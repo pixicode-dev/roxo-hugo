@@ -85,8 +85,8 @@
                 </div>
                 <div class="recent-info">
                     <h5 class="recent-title">{{ .Title }}</h5>
-                    <span class="recent-date">{{ .Date.Format "02 Jan 2006"
-                        }}</span>
+                    <span class="recent-date">{{ partial "date-fr.html"
+                        .Date }}</span>
                 </div>
             </a>
             {{ end }}

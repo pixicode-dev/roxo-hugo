@@ -40,7 +40,8 @@
   {{ $ogLocale := .Site.LanguageCode }}
   {{ if eq (len $langParts) 2 }}{{ $ogLocale = printf "%s_%s" (index $langParts 0) (upper (index $langParts 1)) }}{{ end }}
   <meta property="og:locale" content="{{ $ogLocale }}">
-  {{ $ogImage := .Params.image | default .Site.Params.image | absURL }}
+  {{/* Articles Strapi : l'image est dans `cover` (cf. strapi-to-hugo.mjs) */}}
+  {{ $ogImage := .Params.image | default .Params.cover | default .Site.Params.image | absURL }}
   <meta property="og:type" content="{{ if eq .Section "blog" }}article{{ else
     }}website{{ end }}">
   <meta property="og:url" content="{{ .Permalink }}">

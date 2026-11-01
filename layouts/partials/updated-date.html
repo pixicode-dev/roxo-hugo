@@ -1,0 +1,11 @@
+{{/*
+  Date de mise à jour visible (signal de fraîcheur pour les moteurs et les IA).
+  Source : .Lastmod (front matter lastmod > date du dernier commit git > date),
+  cf. [frontmatter] dans config.toml. Pour les contenus Strapi, lastmod = updatedAt.
+  Contexte attendu : la page.
+*/}}
+{{ if not .Lastmod.IsZero }}
+<p class="page-updated small text-muted mt-3 mb-0">
+  Mis à jour le <time datetime="{{ .Lastmod.Format "2006-01-02" }}">{{ partial "date-fr.html" .Lastmod }}</time>
+</p>
+{{ end }}
