@@ -139,8 +139,10 @@
   </div>
 </footer>
 
+{{/* fingerprint : nom de fichier versionné. Le serveur met les .js en cache
+     250 jours, sans empreinte une modification ne parviendrait pas aux visiteurs. */}}
 {{ if eq .Section "contact" }}
-{{ $formhandler := resources.Get "js/formhandler.js" | minify }}
+{{ $formhandler := resources.Get "js/formhandler.js" | minify | fingerprint }}
 <script src="{{ $formhandler.Permalink }}" defer></script>
 {{ end }}
 
@@ -158,10 +160,10 @@
   };
 </script>
 
-{{ $embla := resources.Get "js/embla-carousel.umd.js" | minify }}
+{{ $embla := resources.Get "js/embla-carousel.umd.js" | minify | fingerprint }}
 <script src="{{ $embla.Permalink }}" defer></script>
 
-{{ $autoplay := resources.Get "js/embla-carousel-autoplay.umd.js" | minify }}
+{{ $autoplay := resources.Get "js/embla-carousel-autoplay.umd.js" | minify | fingerprint }}
 <script src="{{ $autoplay.Permalink }}" defer></script>
 
   {{/* --- 5. ANALYTICS --- */}}

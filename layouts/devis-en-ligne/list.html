@@ -117,7 +117,10 @@
 {{ with .Site.Params.estimateur.recaptcha_key }}
 <script src="https://www.google.com/recaptcha/api.js?render={{ . }}" defer></script>
 {{ end }}
-<script src="/js/estimateur.js" defer></script>
+{{/* Version = empreinte du contenu : le serveur met les .js en cache 250 jours,
+     sans ce paramètre les visiteurs gardent une ancienne version de l'estimateur */}}
+{{ $estimateurV := substr (readFile "static/js/estimateur.js" | md5) 0 10 }}
+<script src="/js/estimateur.js?v={{ $estimateurV }}" defer></script>
 
 <style>
 /* ===================== Estimateur PixiCode =====================
