@@ -3,6 +3,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="generator" content="Hugo {{ hugo.Version }}">
 
+  {{/* Préférences du panneau d'accessibilité (a11y-panel.html), posées sur
+       <html> AVANT le premier rendu pour éviter un flash de mise en forme.
+       Doit rester synchrone avec assets/js/a11y-panel.js. */}}
+  <script>
+    (function () {
+      try {
+        var p = JSON.parse(localStorage.getItem("pixicode_a11y") || "null");
+        if (!p) return;
+        var c = document.documentElement.classList;
+        if (p.text === "115" || p.text === "130") c.add("a11y-text-" + p.text);
+        ["contrast", "font", "spacing", "links", "motion"].forEach(function (k) {
+          if (p[k] === true) c.add("a11y-" + k);
+        });
+      } catch (e) {}
+    })();
+  </script>
+
   {{/* Polices critiques (chemin d'accès LCP/FCP, audit PageSpeed) */}}
   <link rel="preload" href="/fonts/josefin-sans-latin-400-normal.woff2"
     as="font" type="font/woff2" crossorigin>
@@ -40,8 +57,10 @@
   {{ $ogLocale := .Site.LanguageCode }}
   {{ if eq (len $langParts) 2 }}{{ $ogLocale = printf "%s_%s" (index $langParts 0) (upper (index $langParts 1)) }}{{ end }}
   <meta property="og:locale" content="{{ $ogLocale }}">
-  {{/* Articles Strapi : l'image est dans `cover` (cf. strapi-to-hugo.mjs) */}}
-  {{ $ogImage := .Params.image | default .Params.cover | default .Site.Params.image | absURL }}
+  {{/* Articles Strapi : l'image est dans `cover` (cf. strapi-to-hugo.mjs).
+       `og_image` (prioritaire) en est une copie JPEG : les couvertures sont
+       publiées en WebP, que tous les réseaux sociaux n'affichent pas. */}}
+  {{ $ogImage := .Params.og_image | default .Params.image | default .Params.cover | default .Site.Params.image | absURL }}
   <meta property="og:type" content="{{ if eq .Section "blog" }}article{{ else
     }}website{{ end }}">
   <meta property="og:url" content="{{ .Permalink }}">

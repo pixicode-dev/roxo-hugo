@@ -16,10 +16,13 @@
         <h2 class="section-headline fw-bold mb-4">{{ $s.title }}</h2>
         <div class="landing-text">{{ $s.text | markdownify }}</div>
       </div>
+      {{/* Sans image_alt, alt vide : reprendre le titre (h2 juste à côté)
+           le ferait lire deux fois. Renseigner image_alt quand l'image
+           porte une information (logo client, capture…). */}}
       {{ with $s.image }}
       <div class="col-lg-5">
         <div class="img-wrapper-rounded">
-          <img src="{{ . | relURL }}" alt="{{ $s.image_alt | default $s.title }}" class="img-fluid"
+          <img src="{{ . | relURL }}" alt="{{ with $s.image_alt }}{{ . }}{{ end }}" class="img-fluid"
             loading="lazy" decoding="async">
         </div>
       </div>

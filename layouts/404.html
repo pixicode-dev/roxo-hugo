@@ -6,7 +6,12 @@
             <div class="col-lg-8 text-center">
 
                 <div class="glitch-wrapper mb-4">
-                    <h1 class="error-code" data-text="404">404</h1>
+                    {{/* Le glitch duplique « 404 » en ::before/::after : ce
+                         contenu généré entrait dans le nom du titre. Il est
+                         porté par un span masqué, le titre a un intitulé
+                         explicite. */}}
+                    <h1><span class="visually-hidden">Erreur 404 : page introuvable</span><span
+                        class="error-code" data-text="404" aria-hidden="true">404</span></h1>
                 </div>
 
                 <h2 class="h2 fw-bold mb-3">Oups ! Pixel introuvable.</h2>

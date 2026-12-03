@@ -1,6 +1,6 @@
 {{ define "main" }}
 <div class="bg-header">
-  <img src="/images/Background2.svg" alt="Image de fond de la section a propos"
+  <img src="/images/Background2.svg" alt=""
     class="page-header2-bg img-fluid" fetchpriority="high">
 </div>
 
@@ -23,12 +23,14 @@
       <div class="col-lg-6 mb-4 mb-lg-0 order-2 order-lg-1">
         <p class="overline-dash text-uppercase">QUI SOMMES-NOUS ?</p>
         <h2 class="section-title mb-4">{{ .Params.intro.title }}</h2>
-        <p>{{ .Params.intro.text | markdownify }}</p>
+        {{/* RenderString en mode bloc : toujours des <p>, jamais de <p>
+             imbriqués (markdownify dans un <p> en produisait — RGAA 8.2). */}}
+        {{ .RenderString (dict "display" "block") .Params.intro.text }}
       </div>
 
       <div class="col-lg-6 order-1 order-lg-2 mb-4 mb-lg-0">
         <div class="img-wrapper-rounded">
-          <img src="{{ .Params.intro.image | relURL }}" alt="Qui sommes nous"
+          <img src="{{ .Params.intro.image | relURL }}" alt=""
             class="img-fluid">
         </div>
       </div>
@@ -41,20 +43,20 @@
 
 <section class="section-padding position-relative"
   style="background-color: var(--clr-yellow-light);">
-  <div class="bg-hashtag-big">#</div>
+  <div class="bg-hashtag-big" aria-hidden="true">#</div>
 
   <div class="container position-relative z-2">
     <div class="row align-items-center">
       <div class="col-lg-6 order-2 order-lg-1">
         <div class="img-wrapper-rounded">
-          <img src="{{ .Params.history.image | relURL }}" alt="Notre histoire"
+          <img src="{{ .Params.history.image | relURL }}" alt=""
             class="img-fluid">
         </div>
       </div>
       <div class="col-lg-6 order-1 order-lg-2 mb-4 mb-lg-0">
         <p class="overline-dash text-uppercase">NOTRE HISTOIRE</p>
         <h2 class="section-title mb-4">{{ .Params.history.title }}</h2>
-        <p>{{ .Params.history.text | markdownify }}</p>
+        {{ .RenderString (dict "display" "block") .Params.history.text }}
       </div>
     </div>
   </div>
@@ -67,7 +69,7 @@
       <div class="col-lg-7 order-2 order-lg-1 mb-4 mb-lg-0">
         <p class="overline-dash text-uppercase">{{ .overline }}</p>
         <h2 class="section-title mb-4">{{ .title }}</h2>
-        <p>{{ .text | markdownify }}</p>
+        {{ $.RenderString (dict "display" "block") .text }}
       </div>
       <div class="col-lg-5 order-1 order-lg-2 mb-4 mb-lg-0">
         <div class="img-wrapper-rounded">
@@ -94,10 +96,10 @@
         .Params.team.members }}
         <div class="embla__slide portfolio-slide"> <div class="team-card">
             <div class="team-photo">
-              <img src="{{ .photo | relURL }}" alt="{{ .name }}">
+              <img src="{{ .photo | relURL }}" alt="">
             </div>
             <h3 class="team-name">{{ .name }}</h3>
-            <p class="team-role">> {{ .role }}</p>
+            <p class="team-role"><span aria-hidden="true">&gt; </span>{{ .role }}</p>
           </div>
         </div>
         {{ end }}
@@ -105,11 +107,11 @@
 
       <div class="d-flex justify-content-center gap-3 mt-4">
         <button class="embla__prev btn-nav-arrow"
-          aria-label="Voir les personnes précédente"><svg width="24" height="24"
+          aria-label="Voir les membres précédents"><svg aria-hidden="true" focusable="false" width="24" height="24"
             viewBox="0 0 24 24" fill="none" stroke="currentColor"
             stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7" /></svg></button>
         <button class="embla__next btn-nav-arrow"
-          aria-label="Voir les personnes suivante"><svg width="24" height="24"
+          aria-label="Voir les membres suivants"><svg aria-hidden="true" focusable="false" width="24" height="24"
             viewBox="0 0 24 24" fill="none" stroke="currentColor"
             stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7" /></svg></button>
       </div>
@@ -133,7 +135,8 @@
           <h3 class="service-card-title">{{ .name }}</h3>
           <p class="service-card-desc">{{ .description }}</p>
           <a href="{{ .url }}" class="btn-approach" target="_blank"
-            rel="noopener noreferrer">{{ .link_text }}</a>
+            rel="noopener noreferrer">{{ .link_text }}<span
+              class="visually-hidden"> : {{ .name }} (nouvelle fenêtre)</span></a>
         </div>
       </div>
       {{ end }}

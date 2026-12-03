@@ -1,6 +1,6 @@
 {{ define "main" }}
 <div class="bg-header">
-  <img src="/images/Background2.svg" alt="Image de fond de la section portfolio"
+  <img src="/images/Background2.svg" alt=""
     class="page-header2-bg img-fluid" fetchpriority="high">
 </div>
 
@@ -16,15 +16,20 @@
 <section class="section-padding">
   <div class="container">
 
-    <div class="portfolio-filters mb-5 text-center">
+    {{/* Boutons bascule (aria-pressed) : un seul enfoncé à la fois ; un
+         second clic sur le filtre actif réaffiche tous les projets. */}}
+    <div class="portfolio-filters mb-5 text-center" role="group"
+      aria-label="Filtrer les projets par catégorie">
       {{ range .Params.filters }}
       {{ if and (ne .filter "Tout") (ne .filter "All") }}
-      <button class="btn-filter" data-filter="{{ .filter | urlize }}">
+      <button type="button" class="btn-filter" aria-pressed="false"
+        data-filter="{{ .filter | urlize }}">
         {{ .name | upper }}
       </button>
       {{ end }}
       {{ end }}
     </div>
+    <p class="visually-hidden" id="portfolio-filter-status" role="status"></p>
 
     <div class="row g-4" id="portfolio-grid">
       {{ range .Pages }}
@@ -38,7 +43,9 @@
         data-category="{{ $currentCat | urlize }}">
 
         <div class="project-card{{ if .Params.image_fill }} project-card--fill{{ end }}">
-          <img src="{{ .Params.image | relURL }}" alt="{{ .Title }}"
+          {{/* alt vide : le titre du projet est déjà dans la carte (h3) et
+               dans le nom du lien de couverture. */}}
+          <img src="{{ .Params.image | relURL }}" alt=""
             class="img-fluid project-img">
 
           {{/* Toute la carte renvoie vers la fiche projet. Le lien vers le
@@ -55,7 +62,7 @@
                    l'action, inutile de dupliquer la cible pour les lecteurs
                    d'écran. */}}
               <span class="icon-circle icon-circle--plus" aria-hidden="true">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24"
                   viewBox="0 0 24 24" fill="none" stroke="currentColor"
                   stroke-width="2" stroke-linecap="round"
                   stroke-linejoin="round"><line x1="12" y1="5" x2="12"
@@ -68,7 +75,7 @@
                 rel="noopener"
                 class="icon-circle icon-circle--external"
                 aria-label="Visiter le site de {{ .Title }} (nouvelle fenêtre)">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24"
                   viewBox="0 0 24 24" fill="none" stroke="currentColor"
                   stroke-width="2" stroke-linecap="round"
                   stroke-linejoin="round"><circle cx="12" cy="12"
@@ -83,7 +90,7 @@
             <div class="text-center mt-3">
               <h3 class="project-title">{{ .Title }}</h3>
               <span class="project-cat text-white small text-uppercase"
-                style="opacity: 0.8; letter-spacing: 1px;">
+                style="letter-spacing: 1px;">
                 {{ $currentCat }}
               </span>
             </div>
@@ -130,11 +137,28 @@ document.addEventListener("DOMContentLoaded", function() {
     filterBtns.forEach(btn => {
         btn.addEventListener('click', function(e) {
             e.preventDefault();
-            filterBtns.forEach(b => b.classList.remove('active'));
-            this.classList.add('active');
-            
-            const filterValue = this.getAttribute('data-filter');
+            const wasActive = this.getAttribute('aria-pressed') === 'true';
+            filterBtns.forEach(b => {
+                b.classList.remove('active');
+                b.setAttribute('aria-pressed', 'false');
+            });
+            if (!wasActive) {
+                this.classList.add('active');
+                this.setAttribute('aria-pressed', 'true');
+            }
+
+            const filterValue = wasActive ? 'all' : this.getAttribute('data-filter');
             filterItems(filterValue);
+
+            // Nombre de projets affichés, annoncé aux lecteurs d'écran.
+            const filterStatus = document.getElementById('portfolio-filter-status');
+            if (filterStatus) {
+                const count = Array.from(portfolioItems).filter(item =>
+                    filterValue === 'all' || item.getAttribute('data-category') === filterValue
+                ).length;
+                const label = wasActive ? 'toutes catégories' : this.textContent.trim().toLowerCase();
+                filterStatus.textContent = count + (count > 1 ? ' projets affichés' : ' projet affiché') + ' (' + label + ').';
+            }
         });
     });
 

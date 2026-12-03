@@ -1,6 +1,6 @@
 {{ define "main" }}
 <div class="bg-header">
-  <img src="/images/Background2.svg" alt="Image de fond de la section contact"
+  <img src="/images/Background2.svg" alt=""
     class="page-header2-bg img-fluid" fetchpriority="high">
 </div>
 
@@ -101,28 +101,29 @@
           <ul class="list-unstyled support-list">
             <li class="mb-3 d-flex align-items-center">
               <div class="icon-box-small me-3">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24"
                   viewBox="0 0 24 24" fill="none" stroke="#75c2f6"
                   stroke-width="2" stroke-linecap="round"
                   stroke-linejoin="round"><path
                     d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline
                     points="22,6 12,13 2,6"></polyline></svg>
               </div>
-              <a href="mailto:{{ .Site.Params.email }}"
-                class="text-dark fw-bold text-decoration-none">contact@pixicode.dev</a>
+              {{/* .Site.Params.email n'existe pas : le lien sortait en
+                   « mailto: » vide. */}}
+              <a href="mailto:{{ .Site.Params.client.email }}"
+                class="text-dark fw-bold text-decoration-none">{{ .Site.Params.client.email }}</a>
             </li>
             <li class="d-flex align-items-center">
               <div class="icon-box-small me-3">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24"
                   viewBox="0 0 24 24" fill="none" stroke="#75c2f6"
                   stroke-width="2" stroke-linecap="round"
                   stroke-linejoin="round"><rect x="5" y="2" width="14"
                     height="20" rx="2" ry="2"></rect><line x1="12" y1="18"
                     x2="12.01" y2="18"></line></svg>
               </div>
-              <a href="tel:{{ .Site.Params.phone }}"
-                class="text-dark fw-bold text-decoration-none">05 45 91 38
-                57</a>
+              <a href="tel:{{ replace .Site.Params.client.phone " " "" }}"
+                class="text-dark fw-bold text-decoration-none">{{ .Site.Params.client.phone }}</a>
             </li>
           </ul>
         </div>

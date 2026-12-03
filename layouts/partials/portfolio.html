@@ -8,13 +8,13 @@
       <div class="portfolio-nav-desktop d-none d-lg-flex gap-3">
         <button class="embla__prev btn-nav-arrow"
           aria-label="Voir le projet précédent">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+          <svg aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" stroke-width="2"><path
               d="M19 12H5M12 19l-7-7 7-7" /></svg>
         </button>
         <button class="embla__next btn-nav-arrow"
           aria-label="Voir le projet suivant">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+          <svg aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" stroke-width="2"><path
               d="M5 12h14M12 5l7 7-7 7" /></svg>
         </button>
@@ -27,19 +27,23 @@
         <div class="embla__slide portfolio-slide">
           <div class="portfolio-card">
             <div class="card-bg-img">
-              <img src="{{ .Params.image | relURL }}" alt="{{ .Title }}">
+              {{/* La carte est couverte à 90 % par .card-overlay : la variante
+                   « small » de Strapi (cover_small, ≈ 500 px) suffit quelle que
+                   soit la densité d'écran. Repli sur l'image principale. */}}
+              <img src="{{ (.Params.cover_small | default .Params.image) | relURL }}"
+                alt="" loading="lazy" decoding="async">
             </div>
 
             <div class="card-content">
               <div class="card-text-group">
                 <span class="card-category">
-                  <span class="text-yellow">></span> {{ index .Params.categories
+                  <span class="text-yellow" aria-hidden="true">></span> {{ index .Params.categories
                   0 | upper }} </span>
                 <h3 class="card-title"
                   style="font-size: 1.5rem; margin-top: 5px;">{{ .Title }}</h3>
               </div>
               <a href="{{ .Permalink }}" class="btn-portfolio">Voir le
-                projet</a>
+                projet<span class="visually-hidden"> : {{ .Title }}</span></a>
             </div>
 
             <div class="card-overlay"></div>
@@ -53,13 +57,13 @@
       class="portfolio-nav-mobile d-flex d-lg-none justify-content-between mt-4">
       <button class="embla__prev btn-nav-arrow-mobile"
         aria-label="Voir le projet précédent">
-        <svg width="30" height="30" viewBox="0 0 24 24" fill="none"
+        <svg aria-hidden="true" focusable="false" width="30" height="30" viewBox="0 0 24 24" fill="none"
           stroke="#FDD835" stroke-width="2"><path
             d="M19 12H5M12 19l-7-7 7-7" /></svg>
       </button>
       <button class="embla__next btn-nav-arrow-mobile"
         aria-label="Voir le projet suivant">
-        <svg width="30" height="30" viewBox="0 0 24 24" fill="none"
+        <svg aria-hidden="true" focusable="false" width="30" height="30" viewBox="0 0 24 24" fill="none"
           stroke="#FDD835" stroke-width="2"><path
             d="M5 12h14M12 5l7 7-7 7" /></svg>
       </button>

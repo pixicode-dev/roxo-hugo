@@ -1,7 +1,7 @@
 {{ define "main" }}
 
 <div class="bg-header">
-  <img src="/images/Background2.svg" alt="Image de fond de la section services"
+  <img src="/images/Background2.svg" alt=""
     class="page-header2-bg img-fluid" fetchpriority="high">
 </div>
 
@@ -23,8 +23,7 @@
         <p class="overline-dash text-uppercase">PRÉSENTATION</p>
         <h2 class="section-headline fw-bold mb-4">{{ .Params.service_intro.title
           }}</h2>
-        <p>{{ .Params.service_intro.text | markdownify
-          }}</p>
+        {{ .RenderString (dict "display" "block") .Params.service_intro.text }}
       </div>
       <div class="col-lg-6">
         <div class="img-wrapper-rounded">
@@ -58,7 +57,7 @@
             <div class="benefit-top">
               <span class=" overline-dash benefit-number"> {{ .number }}</span>
               <div class="benefit-icon">
-                <img src="{{ .icon | relURL }}" alt="{{ .title }}"
+                <img src="{{ .icon | relURL }}" alt=""
                   loading="lazy" decoding="async">
               </div>
             </div>
@@ -90,7 +89,7 @@
         <p class="overline-dash text-uppercase">NOTRE MÉTHODE</p>
         <h2 class="section-headline fw-bold mb-4">{{
           .Params.service_process.title }}</h2>
-        <p>{{ .Params.service_process.text | markdownify }}</p>
+        {{ .RenderString (dict "display" "block") .Params.service_process.text }}
       </div>
     </div>
   </div>

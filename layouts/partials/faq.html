@@ -31,10 +31,12 @@
             <button type="button" class="faq-btn" aria-expanded="false"
               aria-controls="faq-content-{{ $index }}">
               <span class="faq-question-text">{{ .question }}</span>
-              <div class="faq-icon">
+              {{/* <span> et non <div> : un bouton n'accepte que du contenu
+                   phrasé (RGAA 8.2). */}}
+              <span class="faq-icon" aria-hidden="true">
                 <span class="line-h"></span>
                 <span class="line-v"></span>
-              </div>
+              </span>
             </button>
             <div id="faq-content-{{ $index }}" class="faq-content">
               <div class="faq-body">

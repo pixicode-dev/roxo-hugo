@@ -2,7 +2,7 @@
 
     <div class="sidebar-widget">
         <span class="widget-dash"></span>
-        <h4 class="widget-title">RECHERCHER</h4>
+        <h2 class="widget-title">RECHERCHER</h2>
 
         <form action="{{ .Site.BaseURL }}blog/" method="get"
             class="search-form-design" role="search"
@@ -29,7 +29,7 @@
     {{ if $services }}
     <div class="sidebar-widget">
         <span class="widget-dash"></span>
-        <h4 class="widget-title">NOS SERVICES</h4>
+        <h2 class="widget-title">NOS SERVICES</h2>
         <ul class="widget-list">
             {{ range $services.ByWeight }}
             <li><a href="{{ .RelPermalink }}">{{ .Params.breadcrumb_label |
@@ -53,7 +53,7 @@
     {{ if gt (len $cats) 0 }}
     <div class="sidebar-widget">
         <span class="widget-dash"></span>
-        <h4 class="widget-title">CATÉGORIES</h4>
+        <h2 class="widget-title">CATÉGORIES</h2>
 
         <ul class="widget-list">
             <li><a href="{{ .Site.BaseURL }}blog/">TOUT VOIR</a></li>
@@ -71,22 +71,22 @@
 
     <div class="sidebar-widget">
         <span class="widget-dash"></span>
-        <h4 class="widget-title">PUBLIÉS RÉCEMMENT</h4>
+        <h2 class="widget-title">PUBLIÉS RÉCEMMENT</h2>
         <div class="recent-posts-list">
             {{ range first 3 $allPages.ByDate.Reverse }}
             <a href="{{ .Permalink }}" class="recent-item">
                 <div class="recent-thumb">
                     {{ if .Params.cover }}
-                    <img src="{{ .Params.cover | relURL }}" alt="{{ .Title }}">
+                    {{/* alt vide : le titre est déjà le texte du lien. */}}
+                    <img src="{{ .Params.cover | relURL }}" alt="">
                     {{ else }}
                     <img src="{{ "images/placeholder.jpg" | relURL }}"
-                        alt="PixiCode">
+                        alt="">
                     {{ end }}
                 </div>
                 <div class="recent-info">
-                    <h5 class="recent-title">{{ .Title }}</h5>
-                    <span class="recent-date">{{ partial "date-fr.html"
-                        .Date }}</span>
+                    <h3 class="recent-title">{{ .Title }}</h3>
+                    <span class="recent-date"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ partial "date-fr.html" .Date }}</time></span>
                 </div>
             </a>
             {{ end }}
@@ -104,7 +104,7 @@
     {{ if gt (len $tags) 0 }}
     <div class="sidebar-widget">
         <span class="widget-dash"></span>
-        <h4 class="widget-title">TAGS</h4>
+        <h2 class="widget-title">TAGS</h2>
 
         <div class="tag-cloud-design">
             {{ range $tags }}

@@ -1,15 +1,16 @@
-<div id="cookie-banner" class="cookie-banner" style="display: none;">
+<div id="cookie-banner" class="cookie-banner" style="display: none;"
+    role="region" aria-labelledby="cookie-banner-title">
     <div class="cookie-content">
         <div class="cookie-text">
-            <h4>🍪 Transparence et confidentialité.</h4>
+            <h2 id="cookie-banner-title"><span aria-hidden="true">🍪 </span>Transparence et confidentialité.</h2>
             <p>Nous utilisons Matomo pour mesurer l'audience de manière anonyme.
                 Acceptez-vous le dépôt de cookies pour nous aider à améliorer le
                 site ?</p>
         </div>
         <div class="cookie-buttons">
-            <button id="btn-decline" class="btn-cookie decline">Non
+            <button type="button" id="btn-decline" class="btn-cookie decline">Non
                 merci</button>
-            <button id="btn-accept" class="btn-cookie accept">J'accepte</button>
+            <button type="button" id="btn-accept" class="btn-cookie accept">J'accepte</button>
         </div>
     </div>
 </div>
@@ -39,7 +40,7 @@
         gap: 1rem;
     }
 
-    .cookie-text h4 {
+    .cookie-text h2 {
         margin: 0 0 0.5rem 0;
         color: #fbbf24; /* Jaune PixiCode */
         font-size: 1.1rem;

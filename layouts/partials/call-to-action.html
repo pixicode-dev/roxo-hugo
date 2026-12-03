@@ -23,7 +23,9 @@
             <p class="overline-dash text-uppercase fw-bold small mb-2">VOUS
               AVEZ UN BESOIN
               ?</p>
-            <h4 class="display-5 fw-bold mb-4 cta-text">{{ .title }}</h4>
+            {{/* h2 : bloc de même niveau que les autres sections (un h4
+                 sautait deux niveaux). La taille vient de .display-5. */}}
+            <h2 class="display-5 fw-bold mb-4 cta-text">{{ .title }}</h2>
             <a href="{{ .button_link | relURL }}"
               class="btn-cta px-4 py-3"
               style="border-radius: 4px;">

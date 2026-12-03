@@ -3,6 +3,9 @@
     {{- partial "head.html" . -}}
     <body>
         <a class="skip-link visually-hidden-focusable" href="#contenu">Aller au contenu principal</a>
+        {{- /* Juste après le lien d'évitement : le bouton est le 2e arrêt
+             de tabulation de chaque page. */ -}}
+        {{- partial "a11y-panel.html" . -}}
         <header>
             {{- partial "header.html" . -}}
         </header>

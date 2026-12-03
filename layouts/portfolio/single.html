@@ -1,6 +1,6 @@
 {{ define "main" }}
 <div class="bg-header">
-  <img src="/images/Background2.svg" alt="Image de fond de la section portfolio"
+  <img src="/images/Background2.svg" alt=""
     class="page-header2-bg img-fluid" fetchpriority="high">
 </div>
 
@@ -22,7 +22,7 @@
 
           {{ if .Params.cover }}
           <div class="single-post-img mb-4 rounded-4 overflow-hidden shadow-sm">
-            <img src="{{ .Params.cover | relURL }}" alt="{{ .Title }}"
+            <img src="{{ .Params.cover | relURL }}" alt=""
               class="img-fluid w-100">
           </div>
           {{ end }}
@@ -30,7 +30,7 @@
           <div
             class="d-flex align-items-center mb-4 text-muted small text-uppercase fw-bold">
             <div class="me-4 d-flex align-items-center">
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+              <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="18" height="18"
                 viewBox="0 0 24 24" fill="none" stroke="currentColor"
                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                 class="me-2 text-yellow"><rect x="3" y="4" width="18"
@@ -46,7 +46,7 @@
             {{ end }}
             {{ with .Params.categories }}
             <div class="d-flex align-items-center">
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+              <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="18" height="18"
                 viewBox="0 0 24 24" fill="none" stroke="currentColor"
                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                 class="me-2 text-yellow"><path
@@ -68,9 +68,10 @@
             <div class="embla" id="project-carousel">
               <div class="embla__viewport">
                 <div class="embla__container">
-                  {{ range .Params.project_images }}
+                  {{ $nbCaptures := len .Params.project_images }}
+                  {{ range $i, $img := .Params.project_images }}
                   <div class="embla__slide project-slide">
-                    <img src="{{ . | relURL }}" alt="Capture du projet"
+                    <img src="{{ $img | relURL }}" alt="Capture {{ add $i 1 }} sur {{ $nbCaptures }} du projet {{ $.Title }}"
                       class="img-fluid rounded-3 shadow-sm">
                   </div>
                   {{ end }}
@@ -78,16 +79,16 @@
               </div>
 
               <button class="embla__prev gallery-nav-btn gallery-prev"
-                aria-label="Précédent">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                aria-label="Capture précédente">
+                <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24"
                   viewBox="0 0 24 24" fill="none" stroke="currentColor"
                   stroke-width="2" stroke-linecap="round"
                   stroke-linejoin="round"><polyline
                     points="15 18 9 12 15 6"></polyline></svg>
               </button>
               <button class="embla__next gallery-nav-btn gallery-next"
-                aria-label="Suivant">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                aria-label="Capture suivante">
+                <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24"
                   viewBox="0 0 24 24" fill="none" stroke="currentColor"
                   stroke-width="2" stroke-linecap="round"
                   stroke-linejoin="round"><polyline
@@ -100,17 +101,18 @@
           <div class="post-footer mt-5 pt-4 border-top">
             <div class="row align-items-center">
               <div class="col-md-6 mb-3 mb-md-0">
+                {{/* Conteneur ouvert UNE fois hors de la boucle (il était rouvert à
+                     chaque tag sans être refermé : HTML invalide, RGAA 8.2). */}}
+                {{ with .Params.tags }}
                 <span
                   class="overline-dash fw-bold me-2 text-uppercase small">Tags:</span>
-                {{ range .Params.tags }}
                 <div class="tag-cloud-design">
-                  <a href="{{ $.Site.BaseURL }}blog/?tag={{ . | urlize }}"
-                    class="tag-btn">
-                    {{ . | upper }}
-                  </a>
-
+                  {{ range . }}
+                  <a href="{{ $.Site.BaseURL }}blog/?tag={{ . | urlize }}" class="tag-btn"> {{ . | upper }} </a>
                   {{ end }}
                 </div>
+                {{ end }}
+              </div>
               </div>
             </div>
 
@@ -120,7 +122,7 @@
             {{ if .PrevInSection }}
             <a href="{{ .PrevInSection.Permalink }}"
               class="btn-pixi secondary btn-sm d-flex align-items-center">
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+              <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
                 viewBox="0 0 24 24" fill="none" stroke="currentColor"
                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                 class="me-2"><line x1="19" y1="12" x2="5"
@@ -134,7 +136,7 @@
             <a href="{{ .NextInSection.Permalink }}"
               class="btn-pixi secondary btn-sm d-flex align-items-center">
               Projet Suivant
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+              <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
                 viewBox="0 0 24 24" fill="none" stroke="currentColor"
                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                 class="ms-2"><line x1="5" y1="12" x2="19"

@@ -2,7 +2,7 @@
 
 {{/* --- En-tête de page (même structure que les autres sections) --- */}}
 <div class="bg-header">
-  <img src="/images/Background2.svg" alt="Image de fond de la page devis en ligne" class="page-header2-bg img-fluid" fetchpriority="high">
+  <img src="/images/Background2.svg" alt="" class="page-header2-bg img-fluid" fetchpriority="high">
 </div>
 <section class="page-header">
   <div class="container h-100 d-flex flex-column justify-content-center align-items-center">
@@ -20,6 +20,10 @@
       <h2 class="section-headline fw-bold">{{ .Params.estimateur_title | default "Estimez votre projet en 2 minutes" }}</h2>
       {{ with .Params.estimateur_lead }}<p class="est-lead">{{ . }}</p>{{ end }}
     </div>
+
+    {{/* Région de statut de l'estimateur (« calcul en cours… ») : hors de
+         #estimateur, que le script vide à chaque étape. */}}
+    <p class="visually-hidden" id="est-status" role="status"></p>
 
     <div id="estimateur"
       class="est-widget"
@@ -135,6 +139,9 @@
   --est-ink:var(--clr-black);
   --est-muted:#5b6b7c;
   --est-line:#e2e8f0;
+  /* Contour des champs et des choix : 3,7:1 sur blanc (RGAA 3.3), le
+     #e2e8f0 de --est-line (1,2:1) reste réservé aux séparateurs. */
+  --est-field-border:#7b8794;
   --est-bg:var(--clr-white);
   --est-soft:var(--clr-gray-light);          /* #f2f2f7 */
   --est-radius:12px;
@@ -178,9 +185,9 @@
 .est-progress-steps{display:flex;justify-content:space-between;margin-top:.6rem;}
 .est-progress-step{display:flex;align-items:center;gap:.4rem;font-size:.82rem;color:var(--est-muted);}
 .est-progress-dot{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;
-  background:var(--est-line);color:#fff;font-size:.75rem;font-weight:700;transition:background .3s;}
+  background:#fff;border:1.5px solid var(--est-field-border);color:var(--est-muted);font-size:.75rem;font-weight:700;transition:background .3s;}
 .est-progress-step.is-active{color:var(--est-primary);font-weight:600;}
-.est-progress-step.is-active .est-progress-dot{background:var(--est-primary);}
+.est-progress-step.is-active .est-progress-dot{background:var(--est-primary);border-color:var(--est-primary);color:#fff;}
 
 /* Steps */
 .est-step{border:0;padding:0;margin:0;}
@@ -203,13 +210,14 @@
 /* Fields */
 .est-field{margin:1.15rem 0;}
 .est-q-label{display:block;font-weight:600;margin-bottom:.5rem;}
-.est-req{color:#d94a4a;}
+.est-req{color:#b23b3b;}
+.est-req-note{margin:.2rem 0 .6rem;}
 .est-choices{display:flex;flex-wrap:wrap;gap:.5rem;}
-.est-chip{cursor:pointer;background:#fff;border:1.5px solid var(--est-line);border-radius:99px;padding:.5rem .95rem;
+.est-chip{cursor:pointer;background:#fff;border:1.5px solid var(--est-field-border);border-radius:99px;padding:.5rem .95rem;
   font:inherit;font-size:.92rem;color:var(--est-ink);transition:.15s;}
 .est-chip:hover{border-color:var(--est-primary);}
 .est-chip.is-active{background:var(--est-primary);border-color:var(--est-primary);color:#fff;}
-.est-textarea,.est-input{width:100%;border:1.5px solid var(--est-line);border-radius:8px;padding:.7rem .85rem;font:inherit;color:var(--est-ink);background:#fff;transition:border .15s;}
+.est-textarea,.est-input{width:100%;border:1.5px solid var(--est-field-border);border-radius:8px;padding:.7rem .85rem;font:inherit;color:var(--est-ink);background:#fff;transition:border .15s;}
 /* Anneau opaque : le rgba(...,.35) précédent donnait 1,76:1 sur blanc,
    sous le seuil de 3:1 exigé pour un indicateur de focus (RGAA 10.7). */
 .est-textarea:focus-visible,.est-input:focus-visible,.est-chip:focus-visible,.est-type-card:focus-visible,.est-btn:focus-visible{outline:3px solid #1d5d9b;outline-offset:2px;}
@@ -226,12 +234,14 @@
 .est-btn-primary{background:var(--est-primary);color:#fff;}
 .est-btn-primary:hover{background:var(--est-primary-dark);transform:translateY(-3px);box-shadow:0 4px 12px rgba(0,0,0,.1);}
 .est-btn-primary:disabled{opacity:.65;cursor:progress;transform:none;box-shadow:none;}
-.est-btn-ghost{background:transparent;border-color:var(--est-line);color:var(--est-muted);}
+.est-btn-ghost{background:transparent;border-color:var(--est-field-border);color:var(--est-muted);}
 .est-btn-ghost:hover{border-color:var(--est-primary);color:var(--est-primary);}
 
 /* Error */
-.est-error{display:none;color:#b23b3b;background:#fdecec;border:1px solid #f6cdcd;border-radius:8px;padding:.6rem .85rem;margin-top:1rem;font-size:.9rem;}
-.est-error.is-visible{display:block;}
+/* Toujours rendue (role="alert" doit exister avant l'insertion du message
+   pour être annoncé) ; vide, elle ne prend aucune place. */
+.est-error{display:block;color:#b23b3b;background:#fdecec;border:1px solid #f6cdcd;border-radius:8px;padding:.6rem .85rem;margin-top:1rem;font-size:.9rem;}
+.est-error:empty{padding:0;margin:0;border:0;}
 .est-error a{color:#b23b3b;font-weight:600;}
 
 /* Result */

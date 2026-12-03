@@ -1,6 +1,6 @@
 {{ define "main" }}
 <div class="bg-header">
-  <img src="/images/Background.svg" alt="Blog Header"
+  <img src="/images/Background.svg" alt=""
     class="page-header-bg img-fluid" fetchpriority="high">
 </div>
 
@@ -21,9 +21,12 @@
 
         <div class="blog-list" id="blogListContainer">
 
+          {{/* Résumé du filtre actif (catégorie, tag, recherche), rempli en JS. */}}
+          <p id="blogFilterSummary" class="blog-filter-summary" role="status"></p>
+
           <div id="noResultsMessage"
             style="display:none; text-align:center; padding: 3rem;">
-            <h3 class="text-muted">Aucun résultat trouvé 🕵️‍♂️</h3>
+            <h2 class="no-results-title text-muted">Aucun résultat trouvé <span aria-hidden="true">🕵️‍♂️</span></h2>
             <p>Essayez d'autres filtres ou <a
                 href="{{ .Site.BaseURL }}blog/">affichez tout</a>.</p>
           </div>
@@ -64,8 +67,7 @@
 
             <div class="blog-card-body color-transition">
               <div class="blog-meta mb-2">
-                <span class="meta-date fw-bold">{{ partial "date-fr.html"
-                  .Date }}</span>
+                <span class="meta-date fw-bold"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ partial "date-fr.html" .Date }}</time></span>
                 {{ if .Params.categories }}
                 <span class="mx-2 meta-sep">|</span>
                 {{ $cat := index .Params.categories 0 }}
@@ -100,9 +102,9 @@
           {{ end }}
         </div>
 
-        <div id="jsPagination"
+        <nav id="jsPagination" aria-label="Pagination des articles"
           class="pagination mt-5 d-flex justify-content-center gap-2">
-        </div>
+        </nav>
 
       </div>
 
@@ -166,6 +168,17 @@ document.addEventListener("DOMContentLoaded", function() {
             return isMatch;
         });
 
+        // Résumé du filtre actif : visible par tous, annoncé (role="status").
+        const summary = document.getElementById('blogFilterSummary');
+        if (summary && (categoryFilter || tagFilter || searchQuery)) {
+            const n = validArticles.length;
+            let what = '';
+            if (searchQuery) what = 'pour la recherche « ' + params.get('q') + ' »';
+            else if (categoryFilter) what = 'dans la catégorie « ' + params.get('category') + ' »';
+            else what = 'avec le mot-clé « ' + params.get('tag') + ' »';
+            summary.textContent = (n === 0 ? 'Aucun contenu ' : n + (n > 1 ? ' contenus ' : ' contenu ')) + what + '.';
+        }
+
         if (validArticles.length === 0) {
             noResults.style.display = 'block';
             paginationContainer.innerHTML = '';
@@ -175,8 +188,9 @@ document.addEventListener("DOMContentLoaded", function() {
         }
     }
 
-    // 2. RENDU D'UNE PAGE (Inchangé)
-    function renderPage(page) {
+    // 2. RENDU D'UNE PAGE
+    // fromUser : changement de page demandé via la pagination (pas au chargement).
+    function renderPage(page, fromUser) {
         currentPage = page;
         
         allArticles.forEach(el => {
@@ -198,27 +212,36 @@ document.addEventListener("DOMContentLoaded", function() {
 
         renderPaginationControls();
         
-        // Scroll automatique en haut si on change de page
-        if(page > 1) {
-             const anchor = document.getElementById('blogTopAnchor');
-             if(anchor) anchor.scrollIntoView({behavior: 'smooth'});
+        /* Le bouton cliqué vient d'être recréé : le focus part sur le titre
+           du premier article de la nouvelle page, ce qui ramène aussi la vue
+           en haut de liste (RGAA 12.8). */
+        if (fromUser) {
+            const firstLink = pageItems[0] && pageItems[0].querySelector('.blog-title a');
+            if (firstLink) firstLink.focus();
+            else {
+                const anchor = document.getElementById('blogTopAnchor');
+                if (anchor) anchor.scrollIntoView();
+            }
         }
     }
 
-    // 3. PAGINATION (Inchangé)
+    // 3. PAGINATION
     function renderPaginationControls() {
         paginationContainer.innerHTML = '';
         const totalPages = Math.ceil(validArticles.length / itemsPerPage);
         if (totalPages <= 1) return;
-        if (currentPage > 1) createBtn('<', () => renderPage(currentPage - 1));
-        for (let i = 1; i <= totalPages; i++) createBtn(i, () => renderPage(i), i === currentPage);
-        if (currentPage < totalPages) createBtn('>', () => renderPage(currentPage + 1));
+        if (currentPage > 1) createBtn('‹', 'Page précédente', () => renderPage(currentPage - 1, true));
+        for (let i = 1; i <= totalPages; i++) createBtn(String(i), 'Page ' + i, () => renderPage(i, true), i === currentPage);
+        if (currentPage < totalPages) createBtn('›', 'Page suivante', () => renderPage(currentPage + 1, true));
     }
 
-    function createBtn(text, onClick, isActive = false) {
+    function createBtn(text, label, onClick, isActive = false) {
         const btn = document.createElement('button');
-        btn.innerText = text;
+        btn.type = 'button';
+        btn.textContent = text;
+        btn.setAttribute('aria-label', label);
         btn.className = isActive ? 'btn-page active' : 'btn-page';
+        if (isActive) btn.setAttribute('aria-current', 'page');
         btn.onclick = onClick;
         paginationContainer.appendChild(btn);
     }
@@ -244,7 +267,12 @@ document.addEventListener("DOMContentLoaded", function() {
     border-radius: 4px;
 }
 .btn-page:hover { background: #f0f0f0; }
-.btn-page.active { background: #007bff; color: #fff; border-color: #007bff; }
+/* Page courante : fond plein ET texte gras souligné (pas seulement la couleur). */
+.btn-page.active { background: #1d5d9b; color: #fff; border-color: #1d5d9b; font-weight: 700; text-decoration: underline; }
+
+.blog-filter-summary { font-weight: 600; margin-bottom: 1.5rem; }
+.blog-filter-summary:empty { display: none; }
+.no-results-title { font-size: 1.5rem; }
 
 /* --- BADGES --- */
 .position-relative { position: relative; }
@@ -272,7 +300,8 @@ document.addEventListener("DOMContentLoaded", function() {
     color: #ffffff;
 }
 .variant-1 .blog-title a { color: #ffffff !important; }
-.variant-1 .meta-date { color: #fbbf24; } /* Jaune pour la date */
+.variant-1 { --clr-focus: #ffffff; } /* anneau de focus visible sur le bleu */
+.variant-1 .meta-date { color: #fbeeac; } /* Jaune pâle : 5,8:1 (l'ancien #fbbf24 faisait 4,07:1) */
 .variant-1 .meta-sep { color: rgba(255,255,255,0.5); }
 .variant-1 .meta-cat { color: rgba(255,255,255,0.8); }
 .variant-1 .text-content { color: rgba(255,255,255,0.9) !important; }
@@ -283,7 +312,7 @@ document.addEventListener("DOMContentLoaded", function() {
     color: #1a1a1a;
 }
 .variant-2 .blog-title a { color: #1a1a1a !important; }
-.variant-2 .meta-date { color: #d97706; } /* Ocre */
+.variant-2 .meta-date { color: #78350f; } /* Brun : 7,7:1 (l'ocre #d97706 faisait 2,7:1) */
 .variant-2 .text-content { color: #4b5563 !important; }
 
 /* 3. BLEU CLAIR (Texte Foncé) */
@@ -292,23 +321,25 @@ document.addEventListener("DOMContentLoaded", function() {
     color: #1a1a1a;
 }
 .variant-3 .blog-title a { color: #0c4a6e !important; }
-.variant-3 .meta-date { color: #0284c7; } /* Bleu vif */
-.variant-3 .text-content { color: #4b5563 !important; }
+.variant-3 .meta-date { color: #0c4a6e; } /* Bleu nuit : 4,9:1 */
+.variant-3 .meta-cat { color: #0c4a6e; }
+.variant-3 .text-content { color: #1a1a1a !important; } /* 8,9:1 */
 
 /* 4. JAUNE FONCÉ / MOUTARDE (Texte Blanc ou très foncé) */
+/* Texte foncé obligatoire : le blanc sur #f4d160 ne fait que 1,5:1. */
 .variant-4 {
     background-color: #f4d160; /* Jaune PixiCode */
-    color: #ffffff; /* Ou #1a1a1a si tu préfères le contraste noir */
+    color: #1a1a1a;
 }
-.variant-4 .blog-title a { color: #ffffff !important; } /* Ou Noir */
+.variant-4 .blog-title a { color: #1a1a1a !important; }
 .variant-4 .meta-date { color: #78350f; } /* Marron */
-.variant-4 .meta-sep { color: rgba(255,255,255,0.5); }
-.variant-4 .meta-cat { color: rgba(255,255,255,0.9); }
-.variant-4 .text-content { color: rgba(255,255,255,0.95) !important; }
+.variant-4 .meta-sep { color: rgba(0,0,0,0.5); }
+.variant-4 .meta-cat { color: #1a1a1a; }
+.variant-4 .text-content { color: #1a1a1a !important; }
 
 /* Ajustement boutons pour qu'ils ressortent sur tous les fonds */
 .variant-1 .btn-pixi { background: #fff; color: #1a3b5c; border: none; }
-.variant-4 .btn-pixi { background: #fff; color: #d97706; border: none; }
+.variant-4 .btn-pixi { background: #fff; color: #92400e; border: none; } /* 7,1:1 */
 
 </style>
 
