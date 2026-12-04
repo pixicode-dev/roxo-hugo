@@ -1,0 +1,51 @@
+{{- /*
+  Plan du site, généré à partir des sections Hugo : les nouvelles pages
+  (articles et projets synchronisés depuis Strapi compris) y apparaissent
+  sans maintenance. Les sections absentes de $groupes tombent dans
+  « Autres pages » : ajouter ici toute nouvelle section pour la ranger.
+  RGAA 12.1 : second système de navigation, en plus du menu principal.
+  Usage (content/plan-du-site/_index.md) : {{< plan-du-site >}}
+*/ -}}
+{{- $groupes := slice
+  (dict "titre" "L'agence" "sections" (slice "about" "portfolio" "contact"))
+  (dict "titre" "Services et devis" "sections" (slice "services" "devis-en-ligne" "devis-application-mobile"))
+  (dict "titre" "Secteurs et villes" "sections" (slice "collectivites" "associations" "agence-web-angouleme" "creation-site-internet-cognac" "creation-site-internet-bordeaux"))
+  (dict "titre" "Blog" "sections" (slice "blog"))
+  (dict "titre" "Informations légales" "sections" (slice "legal" "cgv" "politique-confidentialite" "accessibilite" "plan-du-site"))
+-}}
+{{- $rangees := slice -}}
+{{- range $groupes }}{{ $rangees = $rangees | append .sections }}{{ end -}}
+{{- $autres := slice -}}
+{{- range site.Sections }}{{ if not (in $rangees .Section) }}{{ $autres = $autres | append .Section }}{{ end }}{{ end -}}
+{{- if $autres }}{{ $groupes = $groupes | append (dict "titre" "Autres pages" "sections" $autres) }}{{ end -}}
+
+<nav class="sitemap" aria-label="Plan du site">
+  <ul>
+    <li><a href="{{ site.Home.RelPermalink }}">Accueil</a></li>
+  </ul>
+{{- range $groupes }}
+  {{- $sections := slice }}
+  {{- /* RelPermalink vide = page non publiée (brouillon, ex. la déclaration
+         d'accessibilité avant la fin de l'audit) : on ne l'affiche pas. */}}
+  {{- range .sections }}{{ with site.GetPage (printf "/%s" .) }}{{ if .RelPermalink }}{{ $sections = $sections | append . }}{{ end }}{{ end }}{{ end }}
+  {{- if $sections }}
+  <h2>{{ .titre }}</h2>
+  <ul>
+    {{- range $sections }}
+    <li>
+      <a href="{{ .RelPermalink }}">{{ .Params.breadcrumb_label | default .LinkTitle }}</a>
+      {{- $enfants := .RegularPages }}
+      {{- if eq .Section "blog" }}{{ $enfants = $enfants.ByDate.Reverse }}{{ else }}{{ $enfants = $enfants.ByTitle }}{{ end }}
+      {{- with $enfants }}
+      <ul>
+        {{- range . }}
+        <li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>
+        {{- end }}
+      </ul>
+      {{- end }}
+    </li>
+    {{- end }}
+  </ul>
+  {{- end }}
+{{- end }}
+</nav>

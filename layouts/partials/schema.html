@@ -81,6 +81,17 @@
   "inLanguage" .Site.LanguageCode
 }}
 
+{{/* Accessibilité (propriétés schema.org de CreativeWork, vocabulaire du
+     W3C). Valeurs dans config.toml [params.accessibility] : ne déclarer que
+     ce qui est réellement présent sur le site, et mettre la synthèse à jour
+     après chaque audit RGAA. */}}
+{{ with .Site.Params.accessibility }}
+  {{ with .features }}{{ $website = merge $website (dict "accessibilityFeature" .) }}{{ end }}
+  {{ with .hazards }}{{ $website = merge $website (dict "accessibilityHazard" .) }}{{ end }}
+  {{ with .access_modes }}{{ $website = merge $website (dict "accessMode" .) }}{{ end }}
+  {{ with .summary }}{{ $website = merge $website (dict "accessibilitySummary" .) }}{{ end }}
+{{ end }}
+
 {{/* --- WebPage --- */}}
 {{ $webpageId := printf "%s#webpage" .Permalink }}
 {{ $webpage := dict
