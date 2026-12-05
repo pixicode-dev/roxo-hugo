@@ -1,0 +1,16 @@
+{{- /* Dimensions réelles d'une couverture, pour réserver l'espace avant le
+       chargement et éviter le décalage de contenu (CLS, Core Web Vitals).
+       Reçoit le chemin publié de l'image (ex. « /uploads/articles/x.webp »)
+       et renvoie un dict {w, h}, ou false si le fichier est absent (builds
+       locaux sans Strapi, chemin erroné). L'appelant écrit alors width/height
+       dans le contexte d'attribut ; fichier absent => aucun attribut, aucune
+       erreur de build, jamais d'attribut vide. */ -}}
+{{- $dim := false -}}
+{{- with . -}}
+  {{- $path := printf "static%s" . -}}
+  {{- if os.FileExists $path -}}
+    {{- $cfg := imageConfig $path -}}
+    {{- $dim = dict "w" $cfg.Width "h" $cfg.Height -}}
+  {{- end -}}
+{{- end -}}
+{{- return $dim -}}

@@ -60,20 +60,20 @@
 
         {{ with .Site.Params.footer.sitemap }}
         {{ range .group }}
-        <div class="col-lg-2 col-md-4 col-6 mb-4 mb-lg-0">
-          <h2 class="footer-title">{{ .title }}</h2>
+        <nav class="col-lg-2 col-md-4 col-6 mb-4 mb-lg-0" aria-label="{{ .title }}">
+          <p class="footer-title">{{ .title }}</p>
           <ul class="footer-list">
             {{ range .link }}
             <li><a href="{{ .url | absURL }}">{{ .name }}</a></li>
             {{ end }}
           </ul>
-        </div>
+        </nav>
         {{ end }}
         {{ end }}
 
-        <div class="col-lg-3 col-md-4 col-6 mb-4 mb-lg-0">
+        <nav class="col-lg-3 col-md-4 col-6 mb-4 mb-lg-0" aria-label="{{ .Site.Params.footer.contactInfo.title }}">
           {{ with .Site.Params.footer.contactInfo }}
-          <h2 class="footer-title">{{ .title }}</h2>
+          <p class="footer-title">{{ .title }}</p>
           <ul class="footer-list contact-list">
             {{ if .address }}<li>{{ .address | safeHTML }}</li>{{ end }}
             {{ if .phone }}<li><a href="tel:{{ .phone }}">{{ .phone
@@ -83,7 +83,7 @@
                 }}</a></li>{{ end }}
           </ul>
           {{ end }}
-        </div>
+        </nav>
 
       </div>
 

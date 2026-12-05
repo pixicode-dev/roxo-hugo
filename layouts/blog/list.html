@@ -50,11 +50,14 @@
             {{ if .Params.cover }}
             <div class="blog-card-img position-relative">
               <a href="{{ .Permalink }}">
+                {{/* Dimensions réelles du fichier (réservation de place / CLS)
+                     plutôt qu'un format figé : les couvertures ne sont pas
+                     toutes en 1200×630 avant le ticket 320. */}}
+                {{ $sz := partial "cover-size.html" .Params.cover }}
                 <img src="{{ .Params.cover | relURL }}"
                   alt="{{ .Title }}"
                   class="img-fluid"
-                  loading="lazy"
-                  width="800" height="400">
+                  loading="lazy" decoding="async"{{ with $sz }} width="{{ .w }}" height="{{ .h }}"{{ end }}>
 
                 {{ if eq .Section "portfolio" }}
                 <span class="badge-type project">PROJET</span>

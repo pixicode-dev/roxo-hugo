@@ -3,9 +3,10 @@
   frontmatter (pages services et landings). Icônes choisies par matching
   sur le titre de la formule.
 */}}
-{{ if .Params.pricing }}
+{{ if or .Params.pricing .Params.pricing_notice }}
 <section class="section-padding pricing-section">
   <div class="container">
+    {{ if .Params.pricing }}
     <div class="text-center mb-5">
       <p class="overline-dash justify-content-center text-uppercase">{{
         .Params.pricing.title }}</p>
@@ -270,6 +271,7 @@
     {{ with .Params.pricing.footnote }}
     <p class="pricing-footnote text-center mt-4 mb-0">{{ . }}</p>
     {{ end }}
+    {{ end }}{{/* fin du bloc cartes, rendu seulement si .Params.pricing */}}
 
     {{ with .Params.pricing_notice }}
     <div class="row justify-content-center mt-5">

@@ -25,9 +25,13 @@
 
           {{ if .Params.cover }}
           <div class="single-post-img mb-4">
-            {{/* alt vide : l'image de couverture illustre le titre (h1). */}}
+            {{/* alt vide : l'image de couverture illustre le titre (h1).
+                 En-tête = élément LCP : pas de chargement différé, priorité
+                 haute, et dimensions explicites pour réserver la place (CLS). */}}
+            {{ $sz := partial "cover-size.html" .Params.cover }}
             <img src="{{ .Params.cover | relURL }}" alt=""
-              class="img-fluid rounded">
+              class="img-fluid rounded"{{ with $sz }} width="{{ .w }}" height="{{ .h }}"{{ end }}
+              fetchpriority="high" decoding="async">
           </div>
           {{ end }}
 
@@ -40,7 +44,7 @@
                   height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16"
                   y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line
                   x1="3" y1="10" x2="21" y2="10"></line></svg>
-              <time datetime="{{ .Date.Format "2006-01-02" }}">{{ partial "date-fr.html" .Date }}</time>
+              Publié le <time datetime="{{ .Date.Format "2006-01-02" }}">{{ partial "date-fr.html" .Date }}</time>
             </div>
             {{ if gt (.Lastmod.Format "20060102") (.Date.Format "20060102") }}
             <div class="me-4">
@@ -130,8 +134,26 @@
                 <div class="blog-card h-100">
                   <div class="blog-card-img"
                     style="height: 150px; overflow:hidden;">
-                    <img src="{{ .Params.cover | relURL }}" alt=""
-                      class="img-fluid w-100 h-100 object-fit-cover">
+                    {{/* Image de couverture, sinon image de partage. Une page
+                         sans image (services, fiches portfolio) ne doit JAMAIS
+                         produire <img src="/"> : on rend un aplat de marque. */}}
+                    {{ $img := .Params.cover | default .Params.og_image | default .Params.image }}
+                    {{ with $img }}
+                    {{ $sz := partial "cover-size.html" . }}
+                    <img src="{{ . | relURL }}" alt=""
+                      class="img-fluid w-100 h-100 object-fit-cover"{{ with $sz }} width="{{ .w }}" height="{{ .h }}"{{ end }}
+                      loading="lazy" decoding="async">
+                    {{ else }}
+                    <div aria-hidden="true"
+                      style="height:100%;width:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1D5D9B,#00113E);">
+                      <svg width="48" height="48" viewBox="0 0 24 24" fill="none"
+                        stroke="#F4D160" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <polyline points="16 18 22 12 16 6"></polyline>
+                        <polyline points="8 6 2 12 8 18"></polyline>
+                      </svg>
+                    </div>
+                    {{ end }}
                   </div>
                   <div class="blog-card-body p-3">
                     <h4 class="blog-title h6 mb-2"><a href="{{ .Permalink }}">{{

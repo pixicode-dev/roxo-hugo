@@ -78,10 +78,13 @@
                 <div class="recent-thumb">
                     {{ if .Params.cover }}
                     {{/* alt vide : le titre est déjà le texte du lien. */}}
-                    <img src="{{ .Params.cover | relURL }}" alt="">
+                    {{ $sz := partial "cover-size.html" .Params.cover }}
+                    <img src="{{ .Params.cover | relURL }}" alt=""
+                        loading="lazy" decoding="async"{{ with $sz }} width="{{ .w }}" height="{{ .h }}"{{ end }}>
                     {{ else }}
+                    {{ $sz := partial "cover-size.html" "/images/placeholder.jpg" }}
                     <img src="{{ "images/placeholder.jpg" | relURL }}"
-                        alt="">
+                        alt="" loading="lazy" decoding="async"{{ with $sz }} width="{{ .w }}" height="{{ .h }}"{{ end }}>
                     {{ end }}
                 </div>
                 <div class="recent-info">

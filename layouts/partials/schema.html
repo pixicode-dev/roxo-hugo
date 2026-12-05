@@ -122,7 +122,7 @@
     "url" .Permalink
     "author" (dict "@type" "Organization" "@id" $businessId "name" .Site.Title "url" $base)
     "publisher" (dict "@id" $businessId)
-    "datePublished" (.PublishDate.Format "2006-01-02")
+    "datePublished" (.Date.Format "2006-01-02")
     "dateModified" (.Lastmod.Format "2006-01-02")
     "description" (.Description | plainify | htmlUnescape)
     "mainEntityOfPage" (dict "@id" $webpageId)
